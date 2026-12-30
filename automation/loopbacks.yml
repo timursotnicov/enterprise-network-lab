@@ -1,0 +1,21 @@
+---
+- name: Configure and inspect router loopbacks
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Configure Loopback1
+      cisco.ios.ios_config:
+        parents: interface Loopback1
+        lines:
+          - "ip address {{ loopback_ip }} 255.255.255.255"
+        save_when: modified
+
+    - name: Read Loopback1 status
+      cisco.ios.ios_command:
+        commands:
+          - show ip interface brief | include Loopback1
+      register: loopback1_check
+
+    - name: Display verification output
+      ansible.builtin.debug:
+        var: loopback1_check.stdout_lines

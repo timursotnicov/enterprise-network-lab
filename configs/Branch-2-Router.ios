@@ -1,0 +1,47 @@
+hostname Branch-2-Router
+!
+ip dhcp excluded-address 172.16.10.254
+ip dhcp excluded-address 172.16.20.253 172.16.20.254
+!
+ip dhcp pool Branch-2-10
+ network 172.16.10.0 255.255.255.0
+ default-router 172.16.10.254
+!
+ip dhcp pool Branch-2-20
+ network 172.16.20.0 255.255.255.0
+ default-router 172.16.20.254
+!
+interface Loopback1
+ ip address 10.3.0.1 255.255.255.255
+!
+interface Tunnel1
+ ip address 10.0.2.2 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source 10.0.0.10
+ tunnel destination 10.0.0.14
+ tunnel protection ipsec profile GRE-IPSEC
+!
+interface Ethernet0/0
+ ip address 10.0.0.10 255.255.255.252
+!
+interface Ethernet0/2.10
+ encapsulation dot1Q 10
+ ip address 172.16.10.254 255.255.255.0
+!
+interface Ethernet0/2.20
+ encapsulation dot1Q 20
+ ip address 172.16.20.254 255.255.255.0
+!
+interface Ethernet0/2.99
+ encapsulation dot1Q 99 native
+!
+router ospf 1
+ router-id 3.3.3.3
+ passive-interface default
+ no passive-interface Tunnel1
+ network 10.0.2.0 0.0.0.3 area 0
+ network 172.16.10.0 0.0.0.255 area 0
+ network 172.16.20.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.0.0.9

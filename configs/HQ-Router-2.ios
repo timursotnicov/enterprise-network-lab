@@ -1,0 +1,70 @@
+hostname HQ-Router-2
+!
+ip dhcp excluded-address 10.0.10.1 10.0.10.125
+ip dhcp excluded-address 10.0.10.248 10.0.10.254
+ip dhcp excluded-address 10.0.20.1 10.0.20.125
+ip dhcp excluded-address 10.0.20.248 10.0.20.254
+!
+ip dhcp pool HQ-10
+ network 10.0.10.0 255.255.255.0
+ default-router 10.0.10.254
+!
+ip dhcp pool HQ-20
+ network 10.0.20.0 255.255.255.0
+ default-router 10.0.20.254
+!
+track 1 interface Ethernet0/0 line-protocol
+!
+interface Loopback1
+ ip address 10.1.1.1 255.255.255.255
+!
+interface Tunnel1
+ ip address 10.0.3.2 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source 10.0.0.14
+ tunnel destination 10.0.0.6
+ tunnel protection ipsec profile GRE-IPSEC
+!
+interface Tunnel2
+ ip address 10.0.2.1 255.255.255.252
+ ip mtu 1400
+ ip tcp adjust-mss 1360
+ tunnel source 10.0.0.14
+ tunnel destination 10.0.0.10
+ tunnel protection ipsec profile GRE-IPSEC
+!
+interface Ethernet0/0
+ ip address 10.0.0.14 255.255.255.252
+!
+interface Ethernet1/1.10
+ encapsulation dot1Q 10
+ ip address 10.0.10.249 255.255.255.0
+ standby version 2
+ standby 10 ip 10.0.10.254
+ standby 10 priority 90
+ standby 10 preempt
+!
+interface Ethernet1/1.20
+ encapsulation dot1Q 20
+ ip address 10.0.20.249 255.255.255.0
+ standby version 2
+ standby 20 ip 10.0.20.254
+ standby 20 priority 110
+ standby 20 preempt
+ standby 20 track 1 decrement 30
+!
+interface Ethernet1/1.99
+ encapsulation dot1Q 99 native
+!
+router ospf 1
+ router-id 1.1.1.2
+ passive-interface default
+ no passive-interface Tunnel1
+ no passive-interface Tunnel2
+ network 10.0.2.0 0.0.0.3 area 0
+ network 10.0.3.0 0.0.0.3 area 0
+ network 10.0.10.0 0.0.0.255 area 0
+ network 10.0.20.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.0.0.13
